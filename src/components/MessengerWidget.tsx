@@ -14,7 +14,7 @@ export default function MessengerWidget() {
   }, []);
 
   const handleClick = () => {
-    window.open('https://m.me/1184039758120128', '_blank', 'noopener,noreferrer');
+    window.open('https://m.me/1282830394906049', '_blank', 'noopener,noreferrer');
   };
 
   return (

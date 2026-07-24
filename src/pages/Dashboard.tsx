@@ -219,7 +219,9 @@ export default function Dashboard() {
   const publicUrl = window.location.origin + `/u/${currentUser?.uid}`;
   const isPaid = profile?.paymentStatus === 'paid';
   const isAdmin = currentUser?.email === 'poriciti.web@gmail.com' || currentUser?.email === 'admin@poriciti.com';
-  const isSuspended = profile?.isSuspended;
+  const sharesCount = profile?.messengerShares || 0;
+  const hasUnlocked = sharesCount >= 3 || isPaid || isAdmin;
+  const isSuspended = profile?.isSuspended && !hasUnlocked;
 
   useEffect(() => {
     async function fetchProfile() {
@@ -825,10 +827,10 @@ export default function Dashboard() {
                       <h2 className="font-bold flex items-center gap-2 text-emerald-950 uppercase tracking-widest text-[10px] sm:text-xs">
                         <User size={18} /> কার্ডের প্রাথমিক তথ্য
                       </h2>
-                      {isPaid ? (
-                        <span className="text-[9px] sm:text-[10px] font-black bg-emerald-100 text-emerald-600 px-2 sm:px-3 py-1 rounded-full uppercase tracking-tighter">Pro</span>
+                      {hasUnlocked ? (
+                        <span className="text-[9px] sm:text-[10px] font-black bg-emerald-100 text-emerald-600 px-2 sm:px-3 py-1 rounded-full uppercase tracking-tighter">Pro (Unlocked)</span>
                       ) : (
-                        <span className="text-[9px] sm:text-[10px] font-black bg-gray-100 text-gray-500 px-2 sm:px-3 py-1 rounded-full uppercase tracking-tighter">Free</span>
+                        <span className="text-[9px] sm:text-[10px] font-black bg-amber-100 text-amber-700 px-2 sm:px-3 py-1 rounded-full uppercase tracking-tighter">Free ({sharesCount}/3 Shares)</span>
                       )}
                     </div>
                     
@@ -1049,20 +1051,37 @@ export default function Dashboard() {
 
               {activeTab === 'public' && (
                 <motion.div key="public" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-8">
-                  {!isPaid ? (
-                    <div className="bg-white rounded-[2rem] sm:rounded-[3rem] border border-emerald-100 p-6 sm:p-16 text-center space-y-6 sm:space-y-8 shadow-sm">
-                      <div className="w-16 h-16 sm:w-24 sm:h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-600 border-4 border-white shadow-xl">
+                  {!hasUnlocked ? (
+                    <div className="bg-white rounded-[2rem] sm:rounded-[3rem] border border-emerald-100 p-6 sm:p-14 text-center space-y-6 sm:space-y-8 shadow-sm font-bengali">
+                      <div className="w-16 h-16 sm:w-24 sm:h-24 bg-amber-50 rounded-full flex items-center justify-center mx-auto text-amber-600 border-4 border-white shadow-xl">
                         <Lock className="w-8 h-8 sm:w-12 sm:h-12" />
                       </div>
-                      <div className="space-y-3">
+                      <div className="space-y-3 max-w-md mx-auto">
                         <h3 className="text-xl sm:text-3xl font-black text-emerald-950 tracking-tight">পাবলিক কার্ড লক করা আছে</h3>
-                        <p className="text-xs sm:text-base text-gray-500 max-w-sm mx-auto leading-relaxed font-bold">পাবলিক কার্ড শেয়ার করতে এবং নিজের প্রোফাইল অনলাইনে একটিভ করতে দয়া করে সাবস্ক্রিপশন সম্পন্ন করুন।</p>
+                        <p className="text-xs sm:text-sm text-gray-500 leading-relaxed font-bold">পাবলিক কার্ড শেয়ার করতে এবং নিজের প্রোফাইল অনলাইনে একটিভ করতে মেসেঞ্জারে ৩ জন বন্ধুকে শেয়ার করুন।</p>
                       </div>
+
+                      <div className="max-w-xs mx-auto space-y-2">
+                        <div className="flex justify-between items-center text-xs font-black text-emerald-900">
+                          <span>মেসেঞ্জার শেয়ার স্ট্যাটাস</span>
+                          <span className="text-emerald-700">{sharesCount} / ৩ সম্পন্ন</span>
+                        </div>
+                        <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                          <div 
+                            className="bg-emerald-600 h-2.5 rounded-full transition-all duration-500"
+                            style={{ width: `${Math.min(100, (sharesCount / 3) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+
                       <button 
-                        onClick={() => setActiveTab('subscription')}
-                        className="bg-emerald-950 text-white px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-[11px] hover:bg-black transition-all shadow-2xl shadow-emerald-950/20 active:scale-95"
+                        onClick={handleMessengerShare}
+                        className="bg-[#00B2FF] hover:bg-[#0099DD] text-white px-8 sm:px-10 py-4 sm:py-5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-sky-500/20 active:scale-95 flex items-center justify-center gap-2.5 mx-auto cursor-pointer"
                       >
-                        সাবস্ক্রাইব করুন
+                        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                          <path d="M12 2C6.36 2 2 6.13 2 11.2c0 2.9 1.44 5.48 3.7 7.15V22l3.47-1.9c.87.24 1.8.38 2.83.38 5.64 0 10-4.13 10-9.2C22 6.13 17.64 2 12 2zm1.18 12.06L10.3 11l-3.57 3.56 3.92-4.18 2.87 3.06 3.52-3.56-3.85 4.18z"/>
+                        </svg>
+                        <span>মেসেঞ্জারে ৩ জন বন্ধুকে শেয়ার করুন ({sharesCount}/৩)</span>
                       </button>
                     </div>
                   ) : (
@@ -1111,20 +1130,37 @@ export default function Dashboard() {
 
               {activeTab === 'download' && (
                 <motion.div key="download" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-8">
-                  {!isPaid ? (
-                    <div className="bg-white rounded-[2rem] sm:rounded-[3rem] border border-emerald-100 p-6 sm:p-16 text-center space-y-6 sm:space-y-8 shadow-sm">
-                      <div className="w-16 h-16 sm:w-24 sm:h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-600 shadow-xl border-4 border-white">
+                  {!hasUnlocked ? (
+                    <div className="bg-white rounded-[2rem] sm:rounded-[3rem] border border-emerald-100 p-6 sm:p-14 text-center space-y-6 sm:space-y-8 shadow-sm font-bengali">
+                      <div className="w-16 h-16 sm:w-24 sm:h-24 bg-amber-50 rounded-full flex items-center justify-center mx-auto text-amber-600 border-4 border-white shadow-xl">
                         <Lock className="w-8 h-8 sm:w-12 sm:h-12" />
                       </div>
-                      <div className="space-y-3">
+                      <div className="space-y-3 max-w-md mx-auto">
                         <h3 className="text-xl sm:text-3xl font-black text-emerald-950 tracking-tight">ডাউনলোড অপশন লক করা আছে</h3>
-                        <p className="text-xs sm:text-base text-gray-500 max-w-sm mx-auto leading-relaxed font-bold">কার্ডের সামনের এবং পিছনের ছবি ডাউনলোড করতে দয়া করে সাবস্ক্রিপশন সম্পন্ন করুন।</p>
+                        <p className="text-xs sm:text-sm text-gray-500 leading-relaxed font-bold">কার্ডের সামনের এবং পিছনের ছবি এইচডি কোয়ালিটিতে ডাউনলোড করতে মেসেঞ্জারে ৩ জন বন্ধুকে শেয়ার করুন।</p>
                       </div>
+
+                      <div className="max-w-xs mx-auto space-y-2">
+                        <div className="flex justify-between items-center text-xs font-black text-emerald-900">
+                          <span>মেসেঞ্জার শেয়ার স্ট্যাটাস</span>
+                          <span className="text-emerald-700">{sharesCount} / ৩ সম্পন্ন</span>
+                        </div>
+                        <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                          <div 
+                            className="bg-emerald-600 h-2.5 rounded-full transition-all duration-500"
+                            style={{ width: `${Math.min(100, (sharesCount / 3) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+
                       <button 
-                        onClick={() => setActiveTab('subscription')}
-                        className="bg-emerald-950 text-white px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-[11px] hover:bg-black transition-all shadow-2xl active:scale-95"
+                        onClick={handleMessengerShare}
+                        className="bg-[#00B2FF] hover:bg-[#0099DD] text-white px-8 sm:px-10 py-4 sm:py-5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-sky-500/20 active:scale-95 flex items-center justify-center gap-2.5 mx-auto cursor-pointer"
                       >
-                        সাবস্ক্রাইব করুন
+                        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                          <path d="M12 2C6.36 2 2 6.13 2 11.2c0 2.9 1.44 5.48 3.7 7.15V22l3.47-1.9c.87.24 1.8.38 2.83.38 5.64 0 10-4.13 10-9.2C22 6.13 17.64 2 12 2zm1.18 12.06L10.3 11l-3.57 3.56 3.92-4.18 2.87 3.06 3.52-3.56-3.85 4.18z"/>
+                        </svg>
+                        <span>মেসেঞ্জারে ৩ জন বন্ধুকে শেয়ার করুন ({sharesCount}/৩)</span>
                       </button>
                     </div>
                   ) : (
@@ -1381,169 +1417,59 @@ export default function Dashboard() {
 
               {activeTab === 'subscription' && (
                 <motion.div key="sub" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6 sm:space-y-8">
-                   <div className="bg-emerald-950 rounded-2xl sm:rounded-[3rem] p-4 sm:p-12 text-white relative overflow-hidden shadow-2xl border border-emerald-900">
+                   <div className="bg-emerald-950 rounded-2xl sm:rounded-[3rem] p-6 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-emerald-900 font-bengali text-center">
                       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 blur-[150px] rounded-full -mr-64 -mt-64"></div>
-                      <div className="relative z-10 space-y-6 sm:space-y-12">
-                        <div className="flex items-center gap-3 sm:gap-5">
-                           <div className="w-10 h-10 sm:w-16 sm:h-16 bg-emerald-500/20 rounded-lg sm:rounded-2xl flex items-center justify-center border border-emerald-500/30 shadow-inner">
-                              <CreditCard className="text-emerald-400" size={20} />
-                           </div>
-                           <div>
-                              <h3 className="text-lg sm:text-3xl font-black tracking-tighter">প্রো সাবস্ক্রিপশন</h3>
-                              <p className="text-emerald-400/60 text-[8px] sm:text-[11px] font-black uppercase tracking-[0.3em] mt-0.5 sm:mt-1">Activate Full Features</p>
-                           </div>
-                        </div>
-                        <div className="p-4 sm:p-8 bg-white/5 rounded-xl sm:rounded-[2.5rem] border border-white/10 backdrop-blur-xl flex flex-col sm:flex-row items-center sm:justify-between gap-4 shadow-2xl text-center sm:text-left">
-                           <div className="space-y-1">
-                              <span className="text-[8px] sm:text-[11px] font-black uppercase text-emerald-400 tracking-widest">১ বছর মেয়াদের জন্য</span>
-                              <div className="flex flex-col">
-                                 {discountPercent > 0 && (
-                                   <span className="text-xs sm:text-sm text-rose-400 line-through font-bold text-center sm:text-left">৳ ৫১ মাত্র</span>
-                                 )}
-                                 <div className="flex items-baseline justify-center sm:justify-start gap-2">
-                                    <span className="text-3xl sm:text-6xl font-black">
-                                       ৳ {discountPercent > 0 ? Math.round(51 * (1 - discountPercent / 100)) : 51}
-                                    </span>
-                                    <span className="text-lg sm:text-2xl text-emerald-400/40 font-bold">মাত্র</span>
-                                 </div>
-                              </div>
-                           </div>
-                           <div className="bg-emerald-500 text-emerald-950 font-black px-3 py-1 sm:px-5 sm:py-2 rounded-full text-[8px] sm:text-[10px] uppercase shadow-lg shadow-emerald-500/20">Special Offer</div>
+                      <div className="relative z-10 max-w-xl mx-auto space-y-6 sm:space-y-8">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/20 rounded-2xl sm:rounded-3xl flex items-center justify-center border border-amber-500/30 shadow-inner mx-auto text-amber-400">
+                           <Lock size={36} />
                         </div>
 
-                        {/* Referral Code Application */}
-                        {!isPaid && (
-                           <div className="bg-white/5 p-4 sm:p-6 rounded-xl sm:rounded-3xl border border-white/10 backdrop-blur-xl">
-                              <div className="flex items-center gap-2 mb-3">
-                                 <Tag size={14} className="text-emerald-400 animate-pulse" />
-                                 <span className="text-[10px] sm:text-xs font-black uppercase text-emerald-300 tracking-wider font-bengali">রেফার কোড ব্যবহার করুন</span>
-                              </div>
-
-                              <div className="flex gap-2">
-                                 <input 
-                                    type="text" 
-                                    placeholder="যেমন: SPECIAL30 বা বন্ধুর কোড"
-                                    disabled={!!appliedCode}
-                                    className="flex-grow px-3 py-2 sm:px-4 sm:py-3 bg-white/10 border border-white/10 rounded-xl text-xs font-bold text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono tracking-wider "
-                                    value={referralInput}
-                                    onChange={(e) => setReferralInput(e.target.value)}
-                                 />
-                                 <button
-                                    type="button"
-                                    onClick={() => checkAndApplyCode()}
-                                    disabled={checkingCode || !!appliedCode}
-                                    className="px-4 py-2 sm:px-6 sm:py-3 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black rounded-xl text-xs uppercase tracking-wider transition-colors disabled:opacity-50 flex items-center justify-center gap-1 cursor-pointer"
-                                 >
-                                    {checkingCode ? <Loader2 size={12} className="animate-spin" /> : (appliedCode ? 'প্রযুক্ত' : 'প্রয়োগ করুন')}
-                                 </button>
-                              </div>
-
-                              {codeError && <p className="text-[10px] sm:text-xs text-rose-300 font-bold mt-2 flex items-center gap-1">⚠ {codeError}</p>}
-                              {codeSuccess && <p className="text-[10px] sm:text-xs text-emerald-200 font-bold mt-2 flex items-center gap-1">✓ {codeSuccess}</p>}
-                           </div>
-                        )}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
-                           <div className="p-4 sm:p-6 bg-pink-600/90 rounded-xl sm:rounded-3xl border border-white/10 shadow-xl space-y-2 sm:space-y-3">
-                              <div className="flex items-center justify-between">
-                                 <span className="text-[8px] sm:text-[10px] font-black uppercase text-pink-200">বিকাশ (Personal)</span>
-                                 <div className="w-5 h-5 bg-white/20 rounded-md"></div>
-                              </div>
-                              <p className="text-lg sm:text-2xl font-black tracking-widest break-all">01303862214</p>
-                           </div>
-                           <div className="p-4 sm:p-6 bg-orange-600/90 rounded-xl sm:rounded-3xl border border-white/10 shadow-xl space-y-2 sm:space-y-3">
-                              <div className="flex items-center justify-between">
-                                <span className="text-[8px] sm:text-[10px] font-black uppercase text-orange-200">নগদ (Personal)</span>
-                                <div className="w-5 h-5 bg-white/20 rounded-md"></div>
-                              </div>
-                              <p className="text-lg sm:text-2xl font-black tracking-widest break-all">01303862214</p>
-                           </div>
+                        <div className="space-y-3">
+                           <span className="text-[10px] sm:text-xs font-black uppercase text-amber-400 tracking-widest bg-amber-400/10 px-4 py-1.5 rounded-full border border-amber-400/20 inline-block font-sans">
+                             Subscription Locked
+                           </span>
+                           <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                             প্রিমিয়াম প্যাকেজ পরবর্তীতে যোগ করা হবে
+                           </h3>
+                           <p className="text-xs sm:text-sm text-emerald-200/80 leading-relaxed max-w-md mx-auto">
+                             বর্তমানে আমাদের সমস্ত সার্ভিস সম্পূর্ণ ফ্রি! মেসেঞ্জারে ৩ জন বন্ধুকে শেয়ার করে আপনার প্রোফাইল ও ডাউনলোড অপশন স্বয়ংক্রিয়ভাবে একটিভ ও আনলক করে নিন।
+                           </p>
                         </div>
-                        
-                        {!isPaid ? (
-                          <>
-                            <div className="bg-white/5 p-4 sm:p-6 rounded-xl sm:rounded-3xl border border-white/10 text-[10px] sm:text-xs text-emerald-100/60 leading-relaxed italic">
-                              উপরে দেওয়া যেকোনো একটি নম্বরে <span className="text-white font-black">{discountPercent > 0 ? Math.round(51 * (1 - discountPercent / 100)) : 51} টাকা</span> "Send Money" করুন। এরপর নিচের ফর্মে আপনার পেমেন্ট তথ্য দিন। সাবমিট করলে আপনার অ্যাকাউন্ট অটোমেটিক ১ বছরের জন্য প্রো হয়ে যাবে।
-                            </div>
-                            <form onSubmit={handleUpgradeRequest} className="bg-white rounded-2xl sm:rounded-[2.5rem] p-5 sm:p-10 space-y-5 sm:space-y-8 text-emerald-950 shadow-2xl">
-                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
-                                  <div className="space-y-1.5">
-                                    <label className="text-[8px] sm:text-[11px] font-black uppercase text-gray-400 tracking-widest ml-1">আপনার বিকাশ/নগদ নম্বর</label>
-                                    <input 
-                                      type="text" 
-                                      required
-                                      value={senderNumber}
-                                      onChange={(e) => setSenderNumber(e.target.value)}
-                                      placeholder="০১৭... নম্বরটি দিন"
-                                      className="w-full px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border border-gray-100 rounded-xl sm:rounded-2xl text-sm font-black focus:ring-4 focus:ring-emerald-500/20 outline-none transition-all"
-                                    />
-                                  </div>
-                                  <div className="space-y-1.5">
-                                     <label className="text-[8px] sm:text-[11px] font-black uppercase text-gray-400 tracking-widest ml-1">Transaction ID (TrxID)</label>
-                                     <input 
-                                       type="text" 
-                                       required
-                                       value={trxId}
-                                       onChange={(e) => setTrxId(e.target.value)}
-                                       placeholder="TrxID দিন"
-                                       className="w-full px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border border-gray-100 rounded-xl sm:rounded-2xl text-sm font-black focus:ring-4 focus:ring-emerald-500/20 outline-none transition-all uppercase"
-                                     />
-                                  </div>
-                               </div>
-                               <button 
-                                 type="submit"
-                                 disabled={submittingTrx}
-                                 className="w-full bg-emerald-950 text-white font-black uppercase tracking-widest text-[9px] sm:text-[11px] py-4 sm:py-6 rounded-xl sm:rounded-2xl hover:bg-black transition-all shadow-2xl shadow-emerald-950/20 disabled:opacity-50 active:scale-95 flex items-center justify-center gap-2"
-                               >
-                                 {submittingTrx ? <><Loader2 className="animate-spin" size={18} /> সাবমিট হচ্ছে...</> : 'সাবস্ক্রাইব করুন এবং একটিভ করুন'}
-                               </button>
-                            </form>
-                          </>
-                        ) : (
-                          <div className="bg-white rounded-2xl sm:rounded-[2.5rem] p-6 sm:p-10 text-center space-y-4 sm:space-y-6 text-emerald-950">
-                            <div className="w-14 h-14 sm:w-20 sm:h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-600 border-2 border-emerald-100 shadow-xl">
-                               <CheckCircle2 size={30} />
-                            </div>
-                            <div className="space-y-1">
-                               <h4 className="text-lg sm:text-2xl font-black tracking-tight">আপনার সাবস্ক্রিপশন সচল আছে</h4>
-                               <p className="text-gray-500 text-[10px] sm:text-sm font-bold">পরবর্তী রিনিউয়াল ডেট নিচে দেওয়া হলো। এই তারিখের পর আবার পেমেন্ট করার অপশন আসবে।</p>
-                            </div>
-                            <div className="bg-emerald-50 p-4 sm:p-6 rounded-xl sm:rounded-3xl border border-emerald-100 inline-block">
-                               <p className="text-[8px] sm:text-[10px] font-black uppercase tracking-widest text-emerald-800/60 mb-0.5">Renewal Date</p>
-                               <p className="text-lg sm:text-2xl font-black text-emerald-900">
-                                 {profile?.expiryDate ? new Date(profile.expiryDate).toLocaleDateString('bn-BD', {
-                                   year: 'numeric',
-                                   month: 'long',
-                                   day: 'numeric'
-                                 }) : 'মেয়াদ পাওয়া যায়নি'}
-                               </p>
-                            </div>
 
-                            {/* Personal Referral share section */}
-                            <div className="mt-8 pt-6 border-t border-gray-100 text-left space-y-4 font-bengali">
-                              <div className="flex items-start gap-3">
-                                <div className="p-2 bg-emerald-50 text-emerald-700 rounded-xl mt-0.5 shrink-0">
-                                  <Gift size={20} className="text-emerald-700" />
-                                </div>
-                                <div className="space-y-1">
-                                  <h5 className="font-extrabold text-gray-900 text-sm">পরিচিতি রেফারেল প্রোগ্রাম</h5>
-                                  <p className="text-xs text-gray-500 leading-relaxed font-bengali">
-                                    মেসেঞ্জারে বন্ধুদের শেয়ার করে আপনার অনন্য রেফারেল কোডটি আনলক করুন এবং আকর্ষণীয় পুরষ্কার অর্জন করুন! 
-                                  </p>
-                                  <div className="pt-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => setActiveTab('referral')}
-                                      className="inline-flex items-center gap-1.5 bg-emerald-950 hover:bg-emerald-900 text-white transition-colors px-4 py-2 rounded-xl text-xs font-bold cursor-pointer select-none"
-                                    >
-                                      রেফারেল পোর্টালে যান
-                                      <ArrowLeft size={14} className="rotate-180" />
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
+                        {/* Messenger Share status inside subscription panel */}
+                        <div className="p-6 bg-white/5 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 space-y-4 text-left">
+                          <div className="flex justify-between items-center text-xs font-bold">
+                            <span className="text-emerald-300">মেসেঞ্জার শেয়ার অগ্রগতি:</span>
+                            <span className="text-amber-300 font-black">{sharesCount} / ৩ সম্পন্ন</span>
                           </div>
-                        )}
+
+                          <div className="w-full bg-white/20 h-3 rounded-full overflow-hidden">
+                            <div 
+                              className="bg-emerald-400 h-3 rounded-full transition-all duration-500"
+                              style={{ width: `${Math.min(100, (sharesCount / 3) * 100)}%` }}
+                            />
+                          </div>
+
+                          {hasUnlocked ? (
+                            <div className="p-3.5 bg-emerald-500/20 rounded-xl border border-emerald-400/30 text-emerald-200 text-xs font-bold flex items-center gap-2">
+                              <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+                              <span>অভিনন্দন! মেসেঞ্জারে ৩ জন বন্ধুকে শেয়ার সম্পন্ন হয়েছে। আপনার সকল ফিচার আনলক রয়েছে!</span>
+                            </div>
+                          ) : (
+                            <div className="pt-2 text-center">
+                              <button
+                                type="button"
+                                onClick={handleMessengerShare}
+                                className="w-full bg-[#00B2FF] hover:bg-[#0099DD] text-white font-black text-xs py-3.5 px-6 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2.5 cursor-pointer"
+                              >
+                                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                  <path d="M12 2C6.36 2 2 6.13 2 11.2c0 2.9 1.44 5.48 3.7 7.15V22l3.47-1.9c.87.24 1.8.38 2.83.38 5.64 0 10-4.13 10-9.2C22 6.13 17.64 2 12 2zm1.18 12.06L10.3 11l-3.57 3.56 3.92-4.18 2.87 3.06 3.52-3.56-3.85 4.18z"/>
+                                </svg>
+                                <span>মেসেঞ্জারে ৩ জন বন্ধুকে শেয়ার করুন ({sharesCount}/৩)</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                    </div>
                 </motion.div>
