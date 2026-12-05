@@ -125,10 +125,9 @@ export default function Home() {
               <div className="relative group">
                 <div className="bg-white rounded-[3rem] overflow-hidden shadow-2xl border-4 border-emerald-100 p-3">
                   <img 
-                    src="/src/assets/images/bangladeshi_digital_business_card_mockup_1796479691350.jpg" 
+                    src="/assets/images/bangladeshi_digital_business_card_mockup_1796479691350.jpg" 
                     alt="Bangladeshi Digital Business Card Mockup" 
                     className="w-full h-auto aspect-[4/5] object-cover rounded-[2.5rem] transition-transform duration-700 group-hover:scale-105"
-                    referrerPolicy="no-referrer"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2670&auto=format&fit=crop";
                     }}
