@@ -217,11 +217,11 @@ export default function Dashboard() {
   const cardBackRef3 = useRef<HTMLDivElement>(null);
 
   const publicUrl = window.location.origin + `/u/${currentUser?.uid}`;
-  const isPaid = profile?.paymentStatus === 'paid';
+  const isPaid = true;
   const isAdmin = currentUser?.email === 'poriciti.web@gmail.com' || currentUser?.email === 'admin@poriciti.com';
-  const sharesCount = profile?.messengerShares || 0;
-  const hasUnlocked = sharesCount >= 3 || isPaid || isAdmin;
-  const isSuspended = profile?.isSuspended && !hasUnlocked;
+  const sharesCount = 3;
+  const hasUnlocked = true;
+  const isSuspended = profile?.isSuspended && !isAdmin;
 
   useEffect(() => {
     async function fetchProfile() {

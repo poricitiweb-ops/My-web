@@ -6,5 +6,7 @@
   "firestoreDatabaseId": "ai-studio-a1939936-3596-424d-814d-070712a119f0",
   "storageBucket": "gen-lang-client-0022755735.firebasestorage.app",
   "messagingSenderId": "223762550638",
-  "measurementId": ""
+  "measurementId": "",
+  "oAuthClientId": "223762550638-5bl9ul2a3ra0mb0lv86btq79kcrjvhp1.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
 }
